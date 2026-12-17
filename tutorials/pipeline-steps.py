@@ -8,7 +8,7 @@ app = marimo.App(width="medium")
 def _(mo):
     mo.md(r"""
     # Pipeline Steps
-    This notebook illustrates the steps and intermediate results the pipeline goes through for a TRF analysis.
+    This notebook illustrates the steps and intermediate results the pipeline goes through for a boosting based TRF analysis.
     Note that when doing the analysis, you never need to invoke intermediate steps explicitly, but it can be helpful to inspect intermediate results.
     """)
 
@@ -20,9 +20,12 @@ def _():
     from matplotlib import pyplot
 
 
+    # Shared parameters for TRF analysis
+    TRF_PARAMS = dict(raw='ica-20', epoch='seg1', samplingrate=100, src='ico-4', inv='fixed-6-MNE', parc='ftp', filter_x='continuous', estimator='boosting')
+
     # Load the pipeline
-    pipeline = ee.load_pipeline('..')
-    return ee, mo, pipeline, pyplot
+    pipeline = ee.load_pipeline('..')  # set log_level='debug' to see more of what's going on behind the scene
+    return TRF_PARAMS, ee, mo, pipeline, pyplot
 
 
 @app.cell(hide_code=True)
@@ -104,6 +107,8 @@ def _(events_story):
 def _(mo):
     mo.md(r"""
     # Data epochs
+
+    This just loads data in sensor space. To explore source localized data, set the `inv` argument.
     """)
 
 
@@ -176,13 +181,10 @@ def _(ee, job, pyplot):
 
 
 @app.cell
-def _(ee, pipeline):
-    # Shared parameters for TRF analysis
-    TRF_PARAMS = dict(raw='ica-20', epoch='seg1', samplingrate=100, src='ico-4', inv='fixed-6-MNE', parc='ftp', filter_x='continuous', estimator='boosting')
+def _(TRF_PARAMS, ee, pipeline):
     # Load a single TRF
     trf = pipeline.load_trf('gammatone-on-1', **TRF_PARAMS)
-    ee.plot.brain.butterfly(trf.h, t=0.070)
-    return (TRF_PARAMS,)
+    ee.plot.brain.butterfly(trf.h, t=0.070, interactive=True)
 
 
 @app.cell
